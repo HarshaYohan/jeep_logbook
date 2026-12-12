@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, LayoutDashboard, List, LogOut, Pencil, Plus, Search, Wrench } from 'lucide-react';
+import { ArrowUpRight, ClipboardList, LayoutDashboard, List, LogOut, Pencil, Plus, Search, Wrench } from 'lucide-react';
 import Brand from '../components/Brand.jsx';
 import Dashboard from '../components/Dashboard.jsx';
 import ExpenseEditor from '../components/ExpenseEditor.jsx';
+import RepairTasks from '../components/RepairTasks.jsx';
 import { supabase } from '../lib/supabase.js';
 import { findReceiptExpenses, loadExpenses } from '../lib/expenses.js';
 import { categories, dateLabel, money } from '../utils/expenses.js';
@@ -56,10 +57,11 @@ export default function Logbook({ user }) {
     ([row.reason, row.notes, row.category, row.spent_on, row.amount].some(value => String(value).toLocaleLowerCase().includes(query)) || (receiptMatches.query === query && receiptMatches.ids.has(row.id))));
   return <div className="shell">
     <aside><Brand/><nav aria-label="Main">
-      {[[LayoutDashboard, 'Dashboard'], [List, 'Expenses']].map(([Icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} onClick={() => setView(label)}><Icon size={19}/>{label}</button>)}
+      {[[LayoutDashboard, 'Dashboard'], [List, 'Expenses'], [ClipboardList, 'Repair to-dos']].map(([Icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} onClick={() => setView(label)}><Icon size={19}/>{label}</button>)}
     </nav>{user && <button className="signout" onClick={async () => { const result = await supabase.auth.signOut(); if (result.error) setError(result.error.message); }}><LogOut size={18}/> Sign out</button>}</aside>
     <main className="workspace">
       {!supabase && <div className="demo">Demo mode · Sample entries and edits reset on refresh.</div>}
+      {view === 'Repair to-dos' ? <RepairTasks/> : <>
       <header><div><h1>{view}</h1><p className="muted">{view === 'Dashboard' ? 'An overview of your jeep repair costs.' : 'Search, filter, and manage repair expenses.'}</p></div><button className="primary" onClick={() => setEditor({})}><Plus size={19}/> Add expense</button></header>
       {error && <div className="error" role="alert">{error} {error && <button onClick={refresh}>Retry</button>}</div>}
       {loading ? <p role="status" className="muted">Loading expenses…</p> : <>
@@ -76,6 +78,7 @@ export default function Logbook({ user }) {
             <tbody>{visible.map(row => <tr key={row.id}><th scope="row"><button className="reason" onClick={() => setEditor(row)}>{row.reason}</button></th><td>{dateLabel(row.spent_on)}</td><td><span className="tag">{row.category}</span></td><td className="amount">{money(row.amount)}</td><td><button className="icon-button" aria-label={'Edit ' + row.reason} onClick={() => setEditor(row)}><Pencil size={16}/></button></td></tr>)}</tbody>
           </table></div> : <div className="empty"><Wrench size={24}/><p>{searchingReceipts ? 'Checking receipt names…' : rows.length ? 'No expenses match your filters.' : 'No expenses to show.'}</p></div>}
         </section>
+      </>}
       </>}
       {editor && <ExpenseEditor row={editor.id ? editor : null} userId={user?.id || 'demo'} close={() => setEditor(null)} refresh={refresh}/>}
     </main>

@@ -53,3 +53,7 @@ git push -u origin main
 ```
 
 `.env.local` is ignored by Git. Keep `.env.example` in the repository so the required variables are documented.
+
+## Repair to-dos
+
+Run `supabase/repair-tasks.sql` once in the Supabase SQL Editor for both existing and new deployments. Open **Repair to-dos** in the sidebar to add a repair, mark it complete, reopen it, or remove it. Repair tasks are private to your account.
